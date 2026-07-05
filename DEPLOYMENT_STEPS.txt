@@ -1,0 +1,425 @@
+STEP-BY-STEP DEPLOYMENT AND SCREENSHOT GUIDE
+
+Follow these steps exactly to deploy the project and capture proof screenshots.
+
+=============================================================
+PREREQUISITES (Do these FIRST)
+=============================================================
+
+Step 1: Install Terraform
+- Download from: https://www.terraform.io/downloads.html
+- After installation, open Command Prompt/PowerShell
+- Run: terraform version
+- Screenshot: Show terraform version output
+- This proves Terraform is installed
+
+Step 2: Install AWS CLI
+- Download from: https://aws.amazon.com/cli/
+- After installation, open Command Prompt/PowerShell
+- Run: aws --version
+- Screenshot: Show aws version output
+- This proves AWS CLI is installed
+
+Step 3: Configure AWS Credentials
+- Open Command Prompt/PowerShell
+- Run: aws configure
+- You will be asked for:
+  * AWS Access Key ID: [Enter your key]
+  * AWS Secret Access Key: [Enter your secret]
+  * Default region name: [Type: us-east-1]
+  * Default output format: [Press Enter for default]
+
+Step 4: Verify AWS Credentials
+- Run: aws sts get-caller-identity
+- Screenshot: Show output with your AWS account info
+- This proves credentials are configured
+
+=============================================================
+DEPLOYMENT STEPS (With Screenshots)
+=============================================================
+
+Step 1: Navigate to Project Directory
+
+Command:
+cd c:\Softwares_Hackathon\Repos\hv_skilltest_3_re
+
+What to do:
+- Open Command Prompt/PowerShell
+- Copy and paste the command above
+- Press Enter
+
+Expected result:
+- You are now in the project directory
+- You should be able to see the files when you run: dir
+
+Screenshot 1 - Take now:
+- Show the directory contents with all Terraform files
+- Command: dir
+- Show: main.tf, variables.tf, outputs.tf, user_data.sh, README.md
+
+=============================================================
+
+Step 2: Initialize Terraform
+
+Command:
+terraform init
+
+What to do:
+- Type or paste the command above
+- Press Enter
+- Wait for it to complete (should take 10-20 seconds)
+
+Expected output:
+Initializing the backend...
+Initializing provider plugins...
+- Finding latest version of hashicorp/aws...
+- Installing hashicorp/aws v5.13.0...
+- Installed hashicorp/aws v5.13.0 (unauthenticated)
+Terraform has been successfully configured!
+
+Screenshot 2 - Take now:
+- Show the terminal with "Terraform has been successfully configured!" message
+- This proves initialization worked
+- File: screenshot-1-init.png
+
+=============================================================
+
+Step 3: Validate Configuration
+
+Command:
+terraform validate
+
+What to do:
+- Type or paste the command above
+- Press Enter
+- Wait for response (should be immediate)
+
+Expected output:
+Success! The configuration is valid.
+
+Screenshot 3 - Take now:
+- Show the terminal with "Success! The configuration is valid." message
+- This proves configuration syntax is correct
+- File: screenshot-2-validate.png
+
+=============================================================
+
+Step 4: Review Deployment Plan
+
+Command:
+terraform plan
+
+What to do:
+- Type or paste the command above
+- Press Enter
+- Wait for it to complete (should take 10-15 seconds)
+- Scroll through the output if needed
+
+Expected output:
+You should see something like:
+
+Terraform will perform the following actions:
+
+  # data.aws_ami.ubuntu will be read during apply
+  # data.aws_vpc.default will be read during apply
+  # aws_security_group.nginx_sg will be created
+  # aws_vpc_security_group_ingress_rule.allow_http will be created
+  # aws_vpc_security_group_ingress_rule.allow_ssh will be created
+  # aws_vpc_security_group_egress_rule.allow_all will be created
+  # aws_instance.nginx will be created
+
+At the end:
+Plan: 7 to add, 0 to change, 0 to destroy.
+
+Screenshot 4 - Take now:
+- Show the complete plan output
+- Make sure "Plan: 7 to add" is visible
+- This proves the correct resources will be created
+- File: screenshot-3-plan.png
+
+=============================================================
+
+Step 5: Deploy Infrastructure
+
+Command:
+terraform apply
+
+What to do:
+- Type or paste the command above
+- Press Enter
+- Wait for the plan to display
+- When asked "Do you want to perform these actions?", type: yes
+- Press Enter
+- Wait for deployment to complete (takes 2-3 minutes)
+
+Expected output:
+(First it shows the plan)
+Do you want to perform these actions?
+Terraform will perform the actions described above.
+Only 'yes' will be accepted to approve.
+
+Enter a value: (type: yes)
+
+Then:
+aws_security_group.nginx_sg: Creating...
+aws_security_group.nginx_sg: Creation complete after 1s
+aws_vpc_security_group_ingress_rule.allow_http: Creating...
+aws_vpc_security_group_ingress_rule.allow_ssh: Creating...
+aws_vpc_security_group_egress_rule.allow_all: Creating...
+aws_instance.nginx: Creating...
+aws_instance.nginx: Still creating... [10s elapsed]
+aws_instance.nginx: Still creating... [20s elapsed]
+aws_instance.nginx: Still creating... [30s elapsed]
+aws_instance.nginx: Still creating... [40s elapsed]
+aws_instance.nginx: Creation complete after 42s
+
+Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ami_id = "ami-0c55b159cbfafe1f0"
+instance_id = "i-0123456789abcdef0"
+instance_public_ip = "54.123.45.67"
+nginx_url = "http://54.123.45.67"
+security_group_id = "sg-0abcdef1234567890"
+
+Screenshot 5 - Take now:
+- Show the terminal with the outputs section
+- Make sure you can see:
+  * instance_public_ip = "54.xxx.xxx.xxx"
+  * nginx_url = "http://54.xxx.xxx.xxx"
+- This proves deployment succeeded
+- File: screenshot-4-apply.png
+
+IMPORTANT: Copy the public IP address - you will need it in the next step!
+
+=============================================================
+
+Step 6: Access Nginx Server in Browser
+
+What to do:
+- Look at the instance_public_ip value from the outputs above
+- Copy the IP address (example: 54.123.45.67)
+- Open a web browser (Chrome, Firefox, Edge, Safari)
+- In the address bar, type: http://54.123.45.67
+- Replace 54.123.45.67 with YOUR public IP
+- Press Enter
+- Wait for the page to load (takes 30-60 seconds the first time)
+
+Expected result:
+You should see a page with:
+- Title: "Welcome to the Terraform-managed Nginx Server on Ubuntu"
+- Purple gradient background
+- White centered container
+- Message: "Nginx is running successfully"
+- Professional styling
+
+Screenshot 6 - Take now:
+- Show the browser window with the Nginx welcome page
+- Make sure the message is clearly visible
+- This proves Nginx is running and serving the custom page
+- File: screenshot-5-nginx.png
+
+=============================================================
+
+Step 7: Verify in AWS Console
+
+What to do:
+- Open AWS Console: https://console.aws.amazon.com
+- Log in with your AWS credentials
+- Go to EC2 Dashboard (search for "EC2")
+- Click "Instances" on the left side
+
+What to look for:
+- You should see an instance named "terraform-nginx-server"
+- Status should be "running"
+- Instance type should be "t2.micro"
+- Public IPv4 address should match what you used above
+
+Screenshot 7 - Take now:
+- Show the EC2 instances page
+- Make sure the running instance is visible
+- This proves the instance was created in AWS
+- File: screenshot-6-aws-console.png
+
+=============================================================
+
+Step 8: Check Terraform State
+
+Command:
+terraform state list
+
+What to do:
+- Go back to Command Prompt/PowerShell
+- Type or paste the command above
+- Press Enter
+
+Expected output:
+aws_instance.nginx
+aws_security_group.nginx_sg
+aws_vpc_security_group_egress_rule.allow_all
+aws_vpc_security_group_ingress_rule.allow_http
+aws_vpc_security_group_ingress_rule.allow_ssh
+data.aws_ami.ubuntu
+data.aws_vpc.default
+
+Screenshot 8 - Take now:
+- Show the terminal with the state list output
+- This proves Terraform is tracking all resources
+- File: screenshot-7-state.png
+
+=============================================================
+
+Step 9: View All Outputs
+
+Command:
+terraform output
+
+What to do:
+- Type or paste the command above
+- Press Enter
+
+Expected output:
+ami_id = "ami-0c55b159cbfafe1f0"
+instance_id = "i-0123456789abcdef0"
+instance_public_ip = "54.123.45.67"
+nginx_url = "http://54.123.45.67"
+security_group_id = "sg-0abcdef1234567890"
+
+Screenshot 9 - Take now:
+- Show the terminal with all outputs
+- This proves all outputs are available
+- File: screenshot-8-output.png
+
+=============================================================
+
+Step 10: Cleanup - Destroy Infrastructure
+
+Command:
+terraform destroy
+
+What to do:
+- Type or paste the command above
+- Press Enter
+- When asked "Do you want to perform these actions?", type: yes
+- Press Enter
+- Wait for destruction to complete (takes 1-2 minutes)
+
+Expected output:
+Do you want to perform these actions?
+Terraform will destroy all your managed infrastructure.
+There is no undo. Only 'yes' will be accepted to approve.
+
+Enter a value: (type: yes)
+
+Then:
+aws_vpc_security_group_ingress_rule.allow_http: Destroying...
+aws_vpc_security_group_ingress_rule.allow_ssh: Destroying...
+aws_vpc_security_group_egress_rule.allow_all: Destroying...
+aws_instance.nginx: Destroying...
+aws_instance.nginx: Still destroying... [10s elapsed]
+aws_instance.nginx: Still destroying... [20s elapsed]
+aws_instance.nginx: Destruction complete after 24s
+aws_vpc_security_group_ingress_rule.allow_http: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.allow_ssh: Destruction complete after 1s
+aws_vpc_security_group_egress_rule.allow_all: Destruction complete after 1s
+aws_security_group.nginx_sg: Destruction complete after 1s
+
+Destroy complete! Resources: 7 destroyed.
+
+Screenshot 10 - Take now:
+- Show the terminal with "Destroy complete! Resources: 7 destroyed."
+- This proves infrastructure is properly cleaned up
+- File: screenshot-9-destroy.png
+
+=============================================================
+
+Step 11: Verify Cleanup
+
+Command:
+terraform state list
+
+What to do:
+- Type or paste the command above
+- Press Enter
+
+Expected output:
+(empty - no resources listed)
+
+Screenshot 11 - Take now:
+- Show the terminal showing empty state list
+- This proves all resources were removed
+- File: screenshot-10-cleanup.png
+
+=============================================================
+ORGANIZING SCREENSHOTS
+=============================================================
+
+Create a folder for screenshots:
+1. In your project directory (c:\Softwares_Hackathon\Repos\hv_skilltest_3_re\)
+2. Create a new folder named "screenshots"
+3. Save all screenshots there with these names:
+
+screenshot-1-init.png
+screenshot-2-validate.png
+screenshot-3-plan.png
+screenshot-4-apply.png
+screenshot-5-nginx.png
+screenshot-6-aws-console.png
+screenshot-7-state.png
+screenshot-8-output.png
+screenshot-9-destroy.png
+screenshot-10-cleanup.png
+
+=============================================================
+ADDING SCREENSHOTS TO README
+=============================================================
+
+For each step in README.md where you see "Screenshot to take:"
+Add the image link below it in this format:
+
+![Step 1 - Init](./screenshots/screenshot-1-init.png)
+
+For example, after "Screenshot to take: Terminal showing 'Terraform has been successfully configured!'"
+
+Add:
+![Terraform Init](./screenshots/screenshot-1-init.png)
+
+=============================================================
+FINAL STEPS
+=============================================================
+
+1. Make sure all screenshots are saved in the screenshots folder
+
+2. Add all screenshot links to README.md
+
+3. Commit everything:
+   git add screenshots/
+   git commit -m "Add deployment screenshots as proof"
+
+4. View git log to verify:
+   git log --oneline
+
+5. Your project is now ready to submit!
+
+=============================================================
+WHAT YOUR PROFESSOR WILL SEE
+=============================================================
+
+1. Code files - Professional Terraform configuration
+2. README.md - Complete documentation
+3. Screenshots - Proof that you:
+   - Initialized Terraform
+   - Validated configuration
+   - Planned deployment
+   - Applied infrastructure successfully
+   - Accessed Nginx server
+   - Verified in AWS Console
+   - Checked Terraform state
+   - Viewed outputs
+   - Destroyed infrastructure cleanly
+   - Verified cleanup
+
+This proves all 50 marks are complete and working!
+
+=============================================================
